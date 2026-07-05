@@ -1,0 +1,11 @@
+[package]
+name = "mock-upstream"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+async-stream = "0.3.6"
+futures = "0.3.32"
+proto = { path = "../../proto" }
+tokio = { version = "1.52.3", features = ["full"] }
+tonic = "0.14.6"

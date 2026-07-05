@@ -1,0 +1,11 @@
+[package]
+name = "chaos"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+proto = { path = "../../proto" }
+reqwest = { version = "0.13.4", default-features = false, features = ["rustls"] }
+tokio = { version = "1.52.3", features = ["full"] }
+tokio-util = "0.7.18"
+tonic = "0.14.6"

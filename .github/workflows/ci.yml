@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo build --workspace
+      - name: Run cancellation chaos harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          MOCK_TOKEN_DELAY_MS=5 MOCK_TOTAL_TOKENS=32 target/debug/mock-upstream >mock-upstream.log 2>&1 &
+          mock_pid=$!
+          sleep 1
+          MAX_INFLIGHT=64 target/debug/gateway >gateway.log 2>&1 &
+          gateway_pid=$!
+          trap 'kill "$gateway_pid" "$mock_pid" 2>/dev/null || true' EXIT
+
+          for _ in {1..50}; do
+            if curl --fail --silent http://127.0.0.1:8080/metrics >/dev/null; then
+              break
+            fi
+            sleep 0.1
+          done
+
+          CHAOS_REQUESTS=500 CHAOS_DRAIN_MS=1000 cargo run -p chaos

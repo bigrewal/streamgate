@@ -1,0 +1,8 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/chaos",
+    "crates/gateway",
+    "crates/mock-upstream",
+    "proto",
+]

@@ -1,0 +1,18 @@
+syntax = "proto3";
+package streamgate.v1;
+
+service Completion {
+  // Server-streaming: one request, a stream of token chunks.
+  rpc Generate(GenerateRequest) returns (stream TokenChunk);
+}
+
+message GenerateRequest {
+  string prompt = 1;
+  string model = 2;            // selects upstream/model
+  uint32 max_tokens = 3;
+}
+
+message TokenChunk {
+  string text = 1;
+  bool done = 2;
+}
